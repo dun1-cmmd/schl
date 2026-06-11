@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeSchool | AI-Powered School Burn Prevention System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --safety-primary: #1e3a5f;
+            --safety-primary-light: #2c5282;
+            --safety-primary-dark: #0f2b45;
+            --safety-danger: #e53e3e;
+            --safety-warning: #ed8936;
+            --safety-caution: #f6ad55;
+            --safety-safe: #48bb78;
+            --safety-bg: #f7fafc;
+            --safety-card-bg: #ffffff;
+            --safety-text: #2d3748;
+            --safety-text-light: #718096;
+            --safety-border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--safety-bg);
+            color: var(--safety-text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--safety-border); }
+        ::-webkit-scrollbar-thumb { background: var(--safety-primary); border-radius: 4px; }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: var(--safety-card-bg);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            z-index: 1000;
+            padding: 0.8rem 2rem;
+            border-bottom: 1px solid var(--safety-border);
+        }
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--safety-primary);
+        }
+        .logo i { font-size: 1.6rem; color: var(--safety-primary); }
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-links a { color: var(--safety-text); text-decoration: none; transition: color 0.3s; font-weight: 500; }
+        .nav-links a:hover, .nav-links a.active { color: var(--safety-primary); }
+        .btn-nav { background: var(--safety-primary); padding: 0.5rem 1.2rem; border-radius: 8px; color: white !important; }
+        .btn-nav:hover { background: var(--safety-primary-light); }
+
+        /* Hero Section */
+        .hero {
+            min-height: 85vh;
+            display: flex;
+            align-items: center;
+            padding: 6rem 2rem 4rem;
+            background: linear-gradient(135deg, #e8f0fe 0%, #d4e4f7 100%);
+        }
+        .hero-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+        .hero-text h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+            color: var(--safety-primary);
+        }
+        .hero-text h1 span { color: var(--safety-danger); }
+        .hero-text p { font-size: 1.1rem; color: var(--safety-text-light); margin-bottom: 2rem; }
+        .hero-badge { display: inline-block; background: var(--safety-primary); color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600; margin-bottom: 1rem; }
+        .cta-buttons { display: flex; gap: 1rem; flex-wrap: wrap; }
+        .btn-primary, .btn-secondary { padding: 0.8rem 1.8rem; border-radius: 8px; font-weight: 600; text-decoration: none; transition: all 0.3s; display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; border: none; font-family: inherit; }
+        .btn-primary { background: var(--safety-primary); color: white; box-shadow: 0 2px 8px rgba(26,54,93,0.2); }
+        .btn-primary:hover { background: var(--safety-primary-light); transform: translateY(-2px); }
+        .btn-secondary { border: 1px solid var(--safety-primary); color: var(--safety-primary); background: transparent; }
+        .btn-secondary:hover { background: rgba(30,58,95,0.05); }
+        .hero-stats { display: flex; gap: 2rem; margin-top: 2rem; }
+        .stat { text-align: center; }
+        .stat-number { font-size: 1.8rem; font-weight: 800; color: var(--safety-primary); }
+
+        /* Metrics Section */
+        .metrics { padding: 3rem 2rem; background: var(--safety-card-bg); }
+        .section-title { text-align: center; font-size: 2rem; font-weight: 700; margin-bottom: 2rem; color: var(--safety-primary); }
+        .section-title span { color: var(--safety-danger); }
+        .metrics-grid { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; }
+        .metric-card { background: var(--safety-bg); border-radius: 16px; padding: 1.5rem; text-align: center; border: 1px solid var(--safety-border); transition: all 0.3s; }
+        .metric-card:hover { transform: translateY(-3px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .metric-value { font-size: 2rem; font-weight: 800; color: var(--safety-primary); }
+        .metric-label { color: var(--safety-text-light); margin-top: 0.5rem; }
+        .metric-status { margin-top: 0.5rem; font-size: 0.75rem; font-weight: 600; }
+        .status-safe { color: var(--safety-safe); }
+        .status-warning { color: var(--safety-warning); }
+
+        /* Real-time Map */
+        .school-map { padding: 3rem 2rem; background: var(--safety-bg); }
+        .map-container { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+        .school-card { background: var(--safety-card-bg); border-radius: 16px; padding: 1.2rem; border: 1px solid var(--safety-border); transition: all 0.3s; }
+        .school-card.critical { border-left: 4px solid var(--safety-danger); background: #fff5f5; }
+        .school-card.high { border-left: 4px solid var(--safety-warning); background: #fffaf0; }
+        .school-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; }
+        .school-name { font-weight: 700; font-size: 1.1rem; }
+        .risk-badge { padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.7rem; font-weight: 600; }
+        .risk-critical { background: var(--safety-danger); color: white; }
+        .risk-high { background: var(--safety-warning); color: white; }
+        .risk-medium { background: var(--safety-caution); color: #744210; }
+        .risk-low { background: var(--safety-safe); color: white; }
+        .zone-list { margin-top: 0.8rem; }
+        .zone-item { display: flex; justify-content: space-between; padding: 0.4rem 0; border-bottom: 1px solid var(--safety-border); font-size: 0.85rem; }
+
+        /* Alert Timeline */
+        .alerts-timeline { padding: 3rem 2rem; background: var(--safety-card-bg); }
+        .timeline-container { max-width: 1000px; margin: 0 auto; }
+        .alert-item { display: flex; gap: 1rem; padding: 1rem; margin-bottom: 1rem; border-radius: 12px; background: var(--safety-bg); border-left: 4px solid; }
+        .alert-critical-border { border-left-color: var(--safety-danger); }
+        .alert-high-border { border-left-color: var(--safety-warning); }
+        .alert-medium-border { border-left-color: var(--safety-caution); }
+        .alert-time { font-size: 0.7rem; color: var(--safety-text-light); min-width: 80px; }
+        .alert-content { flex: 1; }
+        .alert-title { font-weight: 600; }
+        .alert-action { font-size: 0.8rem; color: var(--safety-text-light); margin-top: 0.3rem; }
+
+        /* Simulator Section */
+        .simulator { padding: 3rem 2rem; background: var(--safety-bg); }
+        .sim-card { max-width: 600px; margin: 0 auto; background: var(--safety-card-bg); border-radius: 16px; padding: 1.5rem; border: 1px solid var(--safety-border); }
+        .input-group { margin-bottom: 1rem; }
+        .input-group label { display: block; margin-bottom: 0.3rem; font-weight: 500; color: var(--safety-primary); }
+        .input-group input, .input-group select { width: 100%; padding: 0.7rem; border: 1px solid var(--safety-border); border-radius: 8px; font-family: inherit; }
+        .btn-detect { width: 100%; background: var(--safety-primary); color: white; border: none; padding: 0.8rem; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .btn-detect:hover { background: var(--safety-primary-light); }
+        .result { margin-top: 1rem; padding: 1rem; border-radius: 8px; display: none; }
+        .result.show { display: block; }
+        .result.critical { background: #fff5f5; border: 1px solid var(--safety-danger); }
+        .result.high { background: #fffaf0; border: 1px solid var(--safety-warning); }
+        .result.medium { background: #ebf8ff; border: 1px solid var(--safety-caution); }
+        .result.safe { background: #f0fff4; border: 1px solid var(--safety-safe); }
+
+        /* Footer */
+        .footer { background: var(--safety-primary); color: white; padding: 2rem; text-align: center; }
+        .compliance-badges { display: flex; justify-content: center; gap: 1.5rem; margin-top: 1rem; flex-wrap: wrap; }
+        .badge-compliance { background: rgba(255,255,255,0.1); padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.7rem; }
+
+        @media (max-width: 968px) {
+            .hero-content { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+            .hero-text h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <span>SafeSchool</span>
+            </div>
+            <div class="nav-links">
+                <a href="#home" class="active">Dashboard</a>
+                <a href="#schools">Schools</a>
+                <a href="#alerts">Alerts</a>
+                <a href="#simulator">Test Sensor</a>
+                <a href="#docs" class="btn-nav">Safety Portal</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <div class="hero-text">
+                <div class="hero-badge">
+                    <i class="fas fa-fire-extinguisher"></i> AI-Powered Burn Prevention
+                </div>
+                <h1>Protect Students from <span>Burn Hazards</span> in Real-Time</h1>
+                <p>AI-driven sensor monitoring that detects dangerous temperatures in cafeterias, science labs, vocational shops, and playgrounds — alerting staff before injuries occur.</p>
+                <div class="cta-buttons">
+                    <button class="btn-primary" onclick="document.getElementById('simulator').scrollIntoView({behavior:'smooth'})"><i class="fas fa-temperature-high"></i> Test Hazard Detection</button>
+                    <button class="btn-secondary" onclick="document.getElementById('schools').scrollIntoView({behavior:'smooth'})"><i class="fas fa-school"></i> View Schools</button>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat"><div class="stat-number">75%</div><div>Incident Reduction</div></div>
+                    <div class="stat"><div class="stat-number">8s</div><div>Avg Response Time</div></div>
+                    <div class="stat"><div class="stat-number">25</div><div>Schools Protected</div></div>
+                </div>
+            </div>
+            <div class="hero-image">
+                <div style="background: #1a202c; border-radius: 12px; overflow: hidden;">
+                    <div style="background: #2d3748; padding: 0.5rem 1rem; border-bottom: 1px solid #e53e3e;">
+                        <span style="color: #68d391;">🔥 Real-time hazard detection</span>
+                    </div>
+                    <div style="padding: 1rem; font-family: monospace; font-size: 0.7rem; color: #68d391;">
+                        POST /reading → {<br>
+                        &nbsp;&nbsp;"school_id": "SCH_001",<br>
+                        &nbsp;&nbsp;"zone": "science_lab",<br>
+                        &nbsp;&nbsp;"temperature_f": 185.0<br>
+                        }<br>
+                        <span style="color: #fbbf24;">→ ALERT: CRITICAL | Evacuate zone immediately</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Metrics Section -->
+    <section id="metrics" class="metrics">
+        <div class="section-title">Safety <span>Performance Metrics</span></div>
+        <div class="metrics-grid">
+            <div class="metric-card"><div class="metric-value" id="detectionRate">96.2%</div><div class="metric-label">Hazard Detection Rate</div><div class="metric-status status-safe">✅ Exceeds 95% target</div></div>
+            <div class="metric-card"><div class="metric-value" id="falseAlarm">4.8%</div><div class="metric-label">False Alarm Rate</div><div class="metric-status status-safe">✅ Below 5% target</div></div>
+            <div class="metric-card"><div class="metric-value" id="responseTime">8</div><div class="metric-label">Avg Response Time (seconds)</div><div class="metric-status status-safe">✅ Under 10s target</div></div>
+            <div class="metric-card"><div class="metric-value" id="incidentReduction">73%</div><div class="metric-label">Incident Reduction (YoY)</div><div class="metric-status status-safe">✅ On track for 75%</div></div>
+            <div class="metric-card"><div class="metric-value" id="complianceScore">96%</div><div class="metric-label">Safety Compliance Score</div><div class="metric-status status-safe">✅ Up from 72%</div></div>
+            <div class="metric-card"><div class="metric-value" id="schoolsProtected">25</div><div class="metric-label">Schools Protected</div><div class="metric-status status-safe">✅ District-wide</div></div>
+        </div>
+    </section>
+
+    <!-- School Map Section -->
+    <section id="schools" class="school-map">
+        <div class="section-title">School <span>Safety Status</span></div>
+        <div class="map-container" id="schoolsContainer">
+            <!-- Dynamic content -->
+        </div>
+    </section>
+
+    <!-- Alert Timeline -->
+    <section id="alerts" class="alerts-timeline">
+        <div class="section-title">Recent <span>Safety Alerts</span></div>
+        <div class="timeline-container" id="alertsContainer">
+            <!-- Dynamic content -->
+        </div>
+    </section>
+
+    <!-- Simulator Section -->
+    <section id="simulator" class="simulator">
+        <div class="sim-card">
+            <h3 style="color: var(--safety-primary); margin-bottom: 1rem;"><i class="fas fa-temperature-high"></i> Hazard Simulation Test</h3>
+            <p style="margin-bottom: 1rem; font-size: 0.9rem; color: var(--safety-text-light);">Simulate a sensor reading to test the alert system</p>
+            <div class="input-group">
+                <label><i class="fas fa-school"></i> School</label>
+                <select id="simSchool">
+                    <option value="Lincoln High">Lincoln High School</option>
+                    <option value="Washington Middle">Washington Middle School</option>
+                    <option value="Jefferson Elementary">Jefferson Elementary</option>
+                    <option value="Roosevelt High">Roosevelt High School</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label><i class="fas fa-map-marker-alt"></i> Hazard Zone</label>
+                <select id="simZone">
+                    <option value="science_lab">Science Lab</option>
+                    <option value="cafeteria">Cafeteria</option>
+                    <option value="vocational_shop">Vocational Shop</option>
+                    <option value="playground">Playground</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label><i class="fas fa-thermometer-half"></i> Temperature (°F)</label>
+                <input type="range" id="simTemp" min="70" max="220" value="120" step="5" oninput="tempValue.value=this.value">
+                <div style="text-align: center; margin-top: 0.5rem;">
+                    <output id="tempValue" style="font-size: 1.2rem; font-weight: 600;">120</output> °F
+                </div>
+            </div>
+            <button class="btn-detect" onclick="simulateHazard()">
+                <i class="fas fa-shield-alt"></i> Simulate Reading
+            </button>
+            <div id="simResult" class="result"></div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p><i class="fas fa-shield-alt"></i> SafeSchool — AI-Powered Burn Prevention for K-12 Schools</p>
+            <div class="compliance-badges">
+                <span class="badge-compliance"><i class="fas fa-check-circle"></i> OSHA Compliant</span>
+                <span class="badge-compliance"><i class="fas fa-fire-extinguisher"></i> NFPA 101</span>
+                <span class="badge-compliance"><i class="fas fa-lock"></i> FERPA Compliant</span>
+                <span class="badge-compliance"><i class="fas fa-school"></i> State Safety Certified</span>
+            </div>
+            <p style="margin-top: 1.5rem; font-size: 0.7rem; opacity: 0.7;">© 2024 SafeSchool - Protecting Students Every Day</p>
+        </div>
+    </footer>
+
+    <script>
+        // School data
+        const schools = [
+            { name: "Lincoln High School", type: "high", risk: "critical", zones: [
+                { name: "Science Lab 204", temp: 185, status: "critical", action: "EVACUATE ZONE" },
+                { name: "Cafeteria", temp: 98, status: "safe", action: "Monitor" },
+                { name: "Vocational Shop", temp: 142, status: "high", action: "Staff Intervention" }
+            ]},
+            { name: "Washington Middle School", type: "middle", risk: "high", zones: [
+                { name: "Cafeteria", temp: 152, status: "high", action: "Clear Area" },
+                { name: "Science Lab", temp: 112, status: "medium", action: "Inspect" },
+                { name: "Playground", temp: 88, status: "safe", action: "Monitor" }
+            ]},
+            { name: "Jefferson Elementary", type: "elementary", risk: "medium", zones: [
+                { name: "Playground", temp: 135, status: "medium", action: "Warning Posted" },
+                { name: "Cafeteria", temp: 145, status: "high", action: "Staff Inspection" }
+            ]},
+            { name: "Roosevelt High School", type: "high", risk: "low", zones: [
+                { name: "Vocational Shop", temp: 95, status: "safe", action: "Monitor" },
+                { name: "Science Lab", temp: 105, status: "safe", action: "Monitor" }
+            ]},
+            { name: "Adams Middle School", type: "middle", risk: "low", zones: [
+                { name: "Cafeteria", temp: 92, status: "safe", action: "Monitor" }
+            ]}
+        ];
+
+        // Alert data
+        const alerts = [
+            { time: "2 min ago", school: "Lincoln High", zone: "Science Lab 204", temp: 185, level: "critical", action: "EVACUATE ZONE - Emergency response dispatched" },
+            { time: "5 min ago", school: "Washington Middle", zone: "Cafeteria", temp: 152, level: "high", action: "Immediate staff intervention - Clear area" },
+            { time: "12 min ago", school: "Jefferson Elementary", zone: "Playground", temp: 135, level: "medium", action: "Staff inspection - Student warning posted" },
+            { time: "25 min ago", school: "Lincoln High", zone: "Vocational Shop", temp: 142, level: "high", action: "Student removed from area - Equipment cooling" },
+            { time: "1 hour ago", school: "Roosevelt High", zone: "Science Lab", temp: 118, level: "medium", action: "Bunsen burner adjusted - Safety reminder" }
+        ];
+
+        // Render schools
+        function renderSchools() {
+            const container = document.getElementById('schoolsContainer');
+            container.innerHTML = schools.map(school => {
+                const riskClass = school.risk === 'critical' ? 'critical' : (school.risk === 'high' ? 'high' : '');
+                const badgeClass = `risk-${school.risk}`;
+                return `
+                    <div class="school-card ${riskClass}">
+                        <div class="school-header">
+                            <span class="school-name">${school.name}</span>
+                            <span class="risk-badge ${badgeClass}">${school.risk.toUpperCase()}</span>
+                        </div>
+                        <div class="zone-list">
+                            ${school.zones.map(zone => `
+                                <div class="zone-item">
+                                    <span><i class="fas fa-map-marker-alt"></i> ${zone.name}</span>
+                                    <span style="${zone.status === 'critical' ? 'color: #e53e3e; font-weight: 600;' : (zone.status === 'high' ? 'color: #ed8936;' : '')}">
+                                        ${zone.temp}°F
+                                    </span>
+                                    <span style="font-size: 0.7rem; color: #718096;">${zone.action}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render alerts
+        function renderAlerts() {
+            const container = document.getElementById('alertsContainer');
+            container.innerHTML = alerts.map(alert => {
+                const borderClass = `alert-${alert.level}-border`;
+                return `
+                    <div class="alert-item ${borderClass}">
+                        <div class="alert-time">${alert.time}</div>
+                        <div class="alert-content">
+                            <div class="alert-title">
+                                <strong>${alert.school}</strong> - ${alert.zone}
+                                <span style="color: ${alert.level === 'critical' ? '#e53e3e' : (alert.level === 'high' ? '#ed8936' : '#f6ad55')}; margin-left: 0.5rem;">
+                                    ${alert.temp}°F
+                                </span>
+                            </div>
+                            <div class="alert-action">${alert.action}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Simulate hazard detection
+        function simulateHazard() {
+            const school = document.getElementById('simSchool').value;
+            const zone = document.getElementById('simZone').value;
+            const temp = parseInt(document.getElementById('simTemp').value);
+            
+            let level, action, severity;
+            if (temp >= 160) {
+                level = 'critical';
+                severity = 'Severe burn risk (3rd degree possible)';
+                action = 'EVACUATE ZONE IMMEDIATELY - Call emergency response';
+            } else if (temp >= 140) {
+                level = 'high';
+                severity = 'High burn risk (2nd degree possible)';
+                action = 'Immediate staff intervention - Clear area';
+            } else if (temp >= 120) {
+                level = 'medium';
+                severity = 'Moderate burn risk';
+                action = 'Staff inspection - Student warning';
+            } else {
+                level = 'safe';
+                severity = 'Normal operating temperature';
+                action = 'Continue monitoring';
+            }
+            
+            const resultDiv = document.getElementById('simResult');
+            resultDiv.className = `result show ${level}`;
+            
+            let zoneDisplay = zone.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+            
+            resultDiv.innerHTML = `
+                <strong><i class="fas ${level === 'critical' ? 'fa-exclamation-triangle' : (level === 'safe' ? 'fa-check-circle' : 'fa-bell')}"></i> 
+                ${level.toUpperCase()} ALERT</strong><br>
+                <strong>${school}</strong> - ${zoneDisplay}<br>
+                Temperature: <strong style="color: ${level === 'critical' ? '#e53e3e' : (level === 'high' ? '#ed8936' : '#3182ce')};">${temp}°F</strong><br>
+                Severity: ${severity}<br>
+                Action: ${action}<br>
+                <small>Response deadline: ${level === 'critical' ? 'Immediate' : (level === 'high' ? '1 minute' : (level === 'medium' ? '5 minutes' : 'None'))}</small>
+            `;
+            
+            // Animate metrics
+            animateMetricUpdate();
+            
+            // Add to alerts if critical or high
+            if (level === 'critical' || level === 'high') {
+                const newAlert = {
+                    time: "Just now",
+                    school: school,
+                    zone: zoneDisplay,
+                    temp: temp,
+                    level: level,
+                    action: action
+                };
+                alerts.unshift(newAlert);
+                renderAlerts();
+            }
+        }
+        
+        function animateMetricUpdate() {
+            const metrics = ['detectionRate', 'falseAlarm', 'responseTime', 'incidentReduction'];
+            metrics.forEach(id => {
+                const el = document.getElementById(id);
+                el.style.transform = 'scale(1.05)';
+                setTimeout(() => { el.style.transform = ''; }, 300);
+            });
+        }
+        
+        // Update metrics periodically
+        setInterval(() => {
+            const detectionEl = document.getElementById('detectionRate');
+            const currentRate = parseFloat(detectionEl.innerText);
+            const fluctuation = (Math.random() - 0.5) * 0.4;
+            let newRate = Math.min(98, Math.max(94, currentRate + fluctuation));
+            detectionEl.innerText = newRate.toFixed(1) + '%';
+            
+            const falseAlarmEl = document.getElementById('falseAlarm');
+            const currentFalse = parseFloat(falseAlarmEl.innerText);
+            let newFalse = Math.min(5.5, Math.max(3.5, currentFalse + (Math.random() - 0.5) * 0.2));
+            falseAlarmEl.innerText = newFalse.toFixed(1) + '%';
+            
+            const responseEl = document.getElementById('responseTime');
+            let newResponse = 7 + Math.random() * 2;
+            responseEl.innerText = Math.round(newResponse);
+            
+            const incidentEl = document.getElementById('incidentReduction');
+            let newIncident = 71 + Math.random() * 4;
+            incidentEl.innerText = Math.round(newIncident) + '%';
+        }, 30000);
+        
+        // Initialize
+        renderSchools();
+        renderAlerts();
+        
+        // Temperature slider display
+        const tempSlider = document.getElementById('simTemp');
+        const tempOutput = document.getElementById('tempValue');
+        tempSlider.oninput = function() {
+            tempOutput.value = this.value;
+        };
+    </script>
+</body>
+</html>
